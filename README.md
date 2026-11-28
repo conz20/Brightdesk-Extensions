@@ -7,7 +7,7 @@ A controlled, permission-first extension contract for future Brightdesk integrat
 ## Implemented foundation
 
 - `schemas/extension-manifest.schema.json` defines version 1 of the manifest contract.
-- `scripts/verify-extension-manifest.mjs` checks required metadata, semantic version, HTTPS publisher URL, supported products, JavaScript-only entrypoints, explicit permission reasons, allowlisted permission IDs, local licence text and safe package-contained paths.
+- `scripts/verify-extension-manifest.mjs` checks required metadata, semantic version, HTTPS publisher URL, supported products, JavaScript-only entrypoints, explicit permission reasons, allowlisted permission IDs, local package metadata and safe package-contained paths.
 - The validator rejects symlinked package roots and `extension.json` files, as well as symlinked entrypoint and licence files. Manifest reads use `O_NOFOLLOW` where supported and compare the opened file with the inspected file before parsing. It also rejects path traversal, non-regular files, Windows drive paths, and native or binary entrypoints.
 - `test/extension-manifest.test.mjs` contains 25 regression tests covering valid manifests, malformed SemVer, schema-parity text lengths and path rules (including empty and dot path segments), unsupported permissions, missing reasons, duplicate permissions, unsupported products, unsafe and missing paths, native-code rejection, unexpected properties, symlink boundaries, manifest-path replacement races, whitespace-wrapped manifest tokens and the 64 KiB manifest-size limit.
 - `examples/basic-extension/` contains a static example manifest, source stub and MIT licence text. The source stub is not loaded or executed.
