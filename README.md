@@ -29,20 +29,9 @@ cd examples/basic-extension
 node ../../scripts/verify-extension-manifest.mjs
 ~~~
 
-## Permission contract
+## Current integration status
 
-A manifest must request each permission explicitly and provide a reason for that request. The current allowlist is deliberately narrow: workspace read/write, document read/write, clipboard read/write and local notifications. No network permission is available to extensions; customer network access remains restricted to official Brightdesk product updates and approved language resources. Unrecognised permissions are rejected. Empty permission arrays are valid and grant no access.
-
-Permission names are declarations, not enforcement. No extension is loaded, executed or granted these capabilities by this repository. A future host runtime must implement user consent, capability enforcement, isolation, resource limits, lifecycle handling and revocation before any extension code can run.
-
-## Security and release gates
-
-- No broad filesystem, shell, process, native-module or unrestricted system access is accepted by this manifest contract.
-- No untrusted native code is loaded in-process.
-- Publisher URL and name are declarative metadata only; they do not establish identity or trust.
-- Signature/provenance verification, package isolation, host compatibility enforcement and a runtime permission broker remain unimplemented.
-- The example is test data, not an approved distributable extension.
-- Do not publish or integrate extensions until manifest validation, licence review, signature verification, runtime isolation and end-to-end permission-denial tests are complete.
+The repository provides manifest validation and a static example. No extension host runtime is implemented, and example extensions are not loaded or executed.
 
 ## Boundaries
 
