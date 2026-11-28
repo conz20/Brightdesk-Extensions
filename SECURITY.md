@@ -41,4 +41,4 @@ Permission names are declarations, not enforcement. No extension is loaded, exec
 - Publisher URL and name are declarative metadata only; they do not establish identity or trust.
 - Signature/provenance verification, package isolation, host compatibility enforcement and a runtime permission broker remain unimplemented.
 - The example is test data, not an approved distributable extension.
-- Do not publish or integrate extensions until manifest validation, licence review, signature verification, runtime isolation and end-to-end permission-denial tests are complete.
+- Do not publish or integrate extensions until manifest validation, package-integrity review, signature verification, runtime isolation and end-to-end permission-denial tests are complete.
