@@ -49,3 +49,8 @@ Permission names are declarations, not enforcement. No extension is loaded, exec
 Brightdesk products own their extension host integration and user experience. Brightdesk Extensions owns the shared manifest and compatibility contracts. AI-specific orchestration stays in Brightdesk-AI. The extension model must not introduce paid services, customer accounts or online dependencies into otherwise local product workflows.
 
 The [Brightdesk developer ecosystem architecture](https://github.com/conz20/Brightdesk-suite/blob/main/docs/DEVELOPER_ECOSYSTEM_ARCHITECTURE.md) remains the source for repository ownership and dependency rules.
+
+
+## GitHub-only validation
+
+The quality workflow runs on GitHub-hosted Ubuntu with Node.js 24.22.2. It verifies extension manifests and permission contracts without requiring a local computer or self-hosted runner.
