@@ -1,44 +1,44 @@
-# Brightdesk Security Policy
-
-**Repository:** Brightdesk-Extensions  
-**Owner model:** Owner-controlled; repository access requires explicit approval for this repository and task.
-
-## Supported versions
-
-The Brightdesk 0.1.0 release is in preparation. Security fixes are assessed against the default `main` branch and the exact affected commit. Any extension interface or package release must identify its source revision and compatibility version.
+# Bright Desk Security Policy
 
 ## Reporting a vulnerability
 
-Do not publish vulnerability details, exploit steps, credentials, private data or unreleased security information in public issues, pull requests, discussions or commits.
+- **Public repositories:** Use the repository's **Security → Report a vulnerability** option only when GitHub private vulnerability reporting is enabled.
+- If that private reporting option is unavailable, do not publish exploit details in a public issue, pull request, discussion, or commit. Request a private reporting route without including technical details.
+- **Private repositories:** Keep reports within the repository's existing owner-approved private channel. Do not copy source code, credentials, customer content, or private build output to an external service.
+- Use a minimal synthetic example. Never attach real customer files, personal information, authentication tokens, passwords, signing keys, recovery codes, private logs, recordings, transcripts, or other sensitive data.
 
-- **Public repositories:** Use GitHub's **Security → Report a vulnerability** option only when it is visible and enabled. A `SECURITY.md` file alone does not enable private vulnerability reporting.
-- **If private reporting is unavailable:** Request a private reporting route without technical details, exploit code, secrets or sensitive material.
-- **Private repositories:** Use an owner-approved private channel. Do not copy private source or package contents to an unapproved external service.
+## Scope
 
-No bug bounty or fixed response-time commitment is offered. Use synthetic examples and never attach personal information, tokens, signing keys or recovery codes.
+This policy covers source code, dependencies, build and release workflows, installers, update/download paths, local data handling, and repository configuration.
 
-## Scope and extension safety
-
-This policy covers extension APIs, plugin manifests, permissions, event hooks, import/export formats, dependencies, examples, test fixtures and distributable packages.
-
-- Treat extension-provided metadata, files and input as untrusted.
-- Apply least privilege and explicit capability checks; do not expose unrestricted filesystem, process or network access by default.
-- Validate paths, archive contents, payload sizes, encodings and serialized data.
-- Do not introduce remote code execution, telemetry, cloud sync or customer-content uploads into customer-facing products.
-- Keep extension permissions visible and understandable to the user where an extension can access local data or system resources.
+Bright Desk software is intended to remain local-first. Security changes must not silently introduce telemetry, advertising, cloud synchronisation, remote AI processing, or customer-content uploads.
 
 ## Response and handling
 
-- Treat reports as confidential and share details only with people explicitly approved by the project owner.
-- Preserve the minimum non-sensitive evidence needed to reproduce the issue.
-- Revoke or rotate exposed credentials; removing them from a later commit is not sufficient.
-- Record the affected API/capability, input boundary, fix commit and verification.
-- Coordinate public disclosure only after the issue and fix have been assessed.
+- Treat reports as confidential and share details only with people explicitly approved by Bright Desk.
+- Preserve the minimum non-sensitive evidence needed to investigate and reproduce the issue.
+- Revoke or rotate any credential that may have been exposed.
+- Record the affected component, fix, and verification without retaining unnecessary sensitive material.
+- Do not claim that a vulnerability-reporting feature is enabled unless its GitHub setting has been checked.
 
 ## Repository access
 
-A report, issue, pull request, fork or contribution does not grant repository access. CODEOWNERS requests review but does not enforce it unless a matching branch rule requires code-owner approval.
+A report, issue, pull request, fork, or contribution does not grant repository access. Collaboration permissions remain repository-specific and require explicit Bright Desk owner approval.
 
-## Release security
 
-Extensions must be traceable to a reviewed source revision and dependency set. Preserve third-party notices and keep signing credentials outside Git. Do not claim a package has been security-reviewed until its permission surface and bundled dependencies have been checked.
+## Extension permission contract and release controls
+
+## Permission contract
+
+A manifest must request each permission explicitly and provide a reason for that request. The current allowlist is deliberately narrow: workspace read/write, document read/write, clipboard read/write and local notifications. No network permission is available to extensions; customer network access remains restricted to official Brightdesk product updates and approved language resources. Unrecognised permissions are rejected. Empty permission arrays are valid and grant no access.
+
+Permission names are declarations, not enforcement. No extension is loaded, executed or granted these capabilities by this repository. A future host runtime must implement user consent, capability enforcement, isolation, resource limits, lifecycle handling and revocation before any extension code can run.
+
+## Security and release gates
+
+- No broad filesystem, shell, process, native-module or unrestricted system access is accepted by this manifest contract.
+- No untrusted native code is loaded in-process.
+- Publisher URL and name are declarative metadata only; they do not establish identity or trust.
+- Signature/provenance verification, package isolation, host compatibility enforcement and a runtime permission broker remain unimplemented.
+- The example is test data, not an approved distributable extension.
+- Do not publish or integrate extensions until manifest validation, package-integrity review, signature verification, runtime isolation and end-to-end permission-denial tests are complete.
