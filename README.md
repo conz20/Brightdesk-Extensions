@@ -11,7 +11,7 @@ A controlled, permission-first extension contract for future Brightdesk integrat
 - The validator rejects symlinked package roots and `extension.json` files, as well as symlinked entrypoint and package metadata files. Manifest reads use `O_NOFOLLOW` where supported and compare the opened file with the inspected file before parsing. It also rejects path traversal, non-regular files, Windows drive paths, and native or binary entrypoints.
 - `test/extension-manifest.test.mjs` contains 25 regression tests covering valid manifests, malformed SemVer, schema-parity text lengths and path rules (including empty and dot path segments), unsupported permissions, missing reasons, duplicate permissions, unsupported products, unsafe and missing paths, native-code rejection, unexpected properties, symlink boundaries, manifest-path replacement races, whitespace-wrapped manifest tokens and the 64 KiB manifest-size limit.
 - `examples/basic-extension/` contains a static example manifest, source stub and example package notice. The source stub is not loaded or executed.
-- `.github/workflows/quality.yml` runs on Node.js 26.13.1 with pinned actions.
+- `.github/workflows/quality.yml` runs on Node.js 26.14.0 with pinned actions.
 
 ## Commands
 
@@ -42,4 +42,4 @@ The [Brightdesk developer ecosystem architecture](https://github.com/conz20/Brig
 
 ## Development runtime
 
-Brightdesk Extensions uses Node.js **26.13.1 LTS** for the runtime checker, validation and GitHub-hosted quality checks. This is an internal development/build requirement only.
+Brightdesk Extensions uses Node.js **26.14.0 LTS** for the runtime checker, validation and GitHub-hosted quality checks. This is an internal development/build requirement only.
