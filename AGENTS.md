@@ -14,7 +14,7 @@ The current Brightdesk-wide stable baselines, checked against official upstream 
 
 - Node.js **26.14.0 LTS**
 - Rust **1.100.1 stable**
-- Electron **45.5.0 stable**
+- Electron **45.6.0 stable**
 - electron-builder **26.18.1**
 
 Use only the tools this repository actually needs. Brightdesk Extensions currently uses Node.js for development, validation, tests and CI; it does not currently use Rust, Electron or electron-builder. Do not add those tools merely to match another repository.
