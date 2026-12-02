@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "description": "Versioned permission and manifest validation for future Brightdesk extensions.",
-  "engines": { "node": "26.13.1" },
+  "engines": { "node": "26.14.0" },
   "scripts": {
     "check:node": "node scripts/check-node-version.mjs",
     "check": "node --check scripts/verify-extension-manifest.mjs",
