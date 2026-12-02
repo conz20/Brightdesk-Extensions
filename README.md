@@ -11,7 +11,7 @@ A controlled, permission-first extension contract for future Brightdesk integrat
 - The validator rejects symlinked package roots and `extension.json` files, as well as symlinked entrypoint and package metadata files. Manifest reads use `O_NOFOLLOW` where supported and compare the opened file with the inspected file before parsing. It also rejects path traversal, non-regular files, Windows drive paths, and native or binary entrypoints.
 - `test/extension-manifest.test.mjs` contains 25 regression tests covering valid manifests, malformed SemVer, schema-parity text lengths and path rules (including empty and dot path segments), unsupported permissions, missing reasons, duplicate permissions, unsupported products, unsafe and missing paths, native-code rejection, unexpected properties, symlink boundaries, manifest-path replacement races, whitespace-wrapped manifest tokens and the 64 KiB manifest-size limit.
 - `examples/basic-extension/` contains a static example manifest, source stub and example package notice. The source stub is not loaded or executed.
-- `.github/workflows/quality.yml` runs on Node.js 24.22.2 with pinned actions.
+- `.github/workflows/quality.yml` runs on Node.js 26.14.0 with pinned actions.
 
 ## Commands
 
@@ -38,3 +38,8 @@ The repository provides manifest validation and a static example. No extension h
 Brightdesk products own their extension host integration and user experience. Brightdesk Extensions owns the shared manifest and compatibility contracts. AI-specific orchestration stays in Brightdesk-AI. The extension model must not introduce paid services, customer accounts or online dependencies into otherwise local product workflows.
 
 The [Brightdesk developer ecosystem architecture](https://github.com/conz20/Brightdesk-suite/blob/main/docs/DEVELOPER_ECOSYSTEM_ARCHITECTURE.md) remains the source for repository ownership and dependency rules.
+
+
+## Development runtime
+
+Brightdesk Extensions uses Node.js **26.14.0 LTS** for the runtime checker, validation and GitHub-hosted quality checks. This is an internal development/build requirement only.
