@@ -10,11 +10,11 @@ The shared written policy is under review in [Brightdesk Office Suite PR #77](ht
 
 ## Approved toolchains and compatibility
 
-The current Brightdesk-wide stable baselines, checked against official upstream release information on 2 December 2026, are:
+The current Brightdesk-wide stable baselines, checked against official upstream release information on 9 December 2026, are:
 
 - Node.js **26.14.0 LTS**
 - Rust **1.100.1 stable**
-- Electron **45.6.0 stable**
+- Electron **45.6.1 stable**
 - electron-builder **26.18.1**
 
 Use only the tools this repository actually needs. Brightdesk Extensions currently uses Node.js for development, validation, tests and CI; it does not currently use Rust, Electron or electron-builder. Do not add those tools merely to match another repository.
