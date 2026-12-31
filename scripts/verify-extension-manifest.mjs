@@ -29,6 +29,100 @@ function requireObject(value, label) {
   if (!value || typeof value !== 'object' || Array.isArray(value)) fail(label + ' must be an object.');
 }
 
+function rejectDuplicateJsonKeys(source) {
+  let index = 0;
+
+  function skipWhitespace() {
+    while (index < source.length && /[\\t\\n\\r ]/.test(source[index])) index += 1;
+  }
+
+  function parseString() {
+    const start = index;
+    index += 1;
+    while (index < source.length) {
+      const character = source[index];
+      if (character === '\\\\') {
+        index += 2;
+        continue;
+      }
+      index += 1;
+      if (character === '"') {
+        return JSON.parse(source.slice(start, index));
+      }
+    }
+    return null;
+  }
+
+  function parseValue(depth) {
+    if (depth > 128) fail('extension.json exceeds the maximum JSON nesting depth.');
+    skipWhitespace();
+    const character = source[index];
+    if (character === '{') return parseObject(depth + 1);
+    if (character === '[') return parseArray(depth + 1);
+    if (character === '"') {
+      parseString();
+      return;
+    }
+    while (index < source.length && !/[\\s,\\]}]/.test(source[index])) index += 1;
+  }
+
+  function parseObject(depth) {
+    index += 1;
+    skipWhitespace();
+    const keys = new Set();
+    if (source[index] === '}') {
+      index += 1;
+      return;
+    }
+    while (index < source.length) {
+      skipWhitespace();
+      if (source[index] !== '"') return;
+      const key = parseString();
+      if (key === null) return;
+      if (keys.has(key)) fail('extension.json contains duplicate object keys.');
+      keys.add(key);
+      skipWhitespace();
+      if (source[index] !== ':') return;
+      index += 1;
+      parseValue(depth);
+      skipWhitespace();
+      if (source[index] === ',') {
+        index += 1;
+        continue;
+      }
+      if (source[index] === '}') {
+        index += 1;
+        return;
+      }
+      return;
+    }
+  }
+
+  function parseArray(depth) {
+    index += 1;
+    skipWhitespace();
+    if (source[index] === ']') {
+      index += 1;
+      return;
+    }
+    while (index < source.length) {
+      parseValue(depth);
+      skipWhitespace();
+      if (source[index] === ',') {
+        index += 1;
+        continue;
+      }
+      if (source[index] === ']') {
+        index += 1;
+        return;
+      }
+      return;
+    }
+  }
+
+  parseValue(0);
+}
+
 function requireKeys(value, allowed, required, label) {
   for (const key of required) if (!Object.hasOwn(value, key)) fail(label + '.' + key + ' is required.');
   for (const key of Object.keys(value)) if (!allowed.includes(key)) fail(label + ' contains an unsupported property: ' + key + '.');
