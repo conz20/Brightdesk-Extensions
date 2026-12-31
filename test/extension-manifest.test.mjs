@@ -360,3 +360,42 @@ test('extension.json cannot be replaced by a symbolic link between inspection an
     fs.openSync = originalOpenSync;
   }
 });
+
+test('duplicate top-level and nested JSON keys are rejected before parsing', t => {
+  const topLevel = fixture(t);
+  const topPath = path.join(topLevel, 'extension.json');
+  const topText = fs.readFileSync(topPath, 'utf8');
+  fs.writeFileSync(
+    topPath,
+    topText.replace('"id": "sample-welcome-panel",', '"id": "sample-welcome-panel",\\n  "id": "other-extension",')
+  );
+  assert.throws(() => verifyExtensionManifest({ rootDir: topLevel }), /duplicate object keys/i);
+
+  const nested = fixture(t);
+  const nestedPath = path.join(nested, 'extension.json');
+  const nestedText = fs.readFileSync(nestedPath, 'utf8');
+  fs.writeFileSync(
+    nestedPath,
+    nestedText.replace('"url": "https://example.org"', '"url": "https://example.org",\\n    "url": "https://attacker.example"')
+  );
+  assert.throws(() => verifyExtensionManifest({ rootDir: nested }), /duplicate object keys/i);
+});
+
+test('JSON-equivalent escaped duplicate keys are rejected', t => {
+  const rootDir = fixture(t);
+  const manifestPath = path.join(rootDir, 'extension.json');
+  const manifestText = fs.readFileSync(manifestPath, 'utf8');
+  fs.writeFileSync(
+    manifestPath,
+    manifestText.replace('"id": "sample-welcome-panel",', '"id": "sample-welcome-panel",\\n  "\\\\u0069d": "other-extension",')
+  );
+  assert.throws(() => verifyExtensionManifest({ rootDir }), /duplicate object keys/i);
+});
+
+test('duplicate-key scanner ignores key-like text inside JSON string values', t => {
+  const rootDir = fixture(t, manifest => {
+    manifest.description = 'Example text contains "id": "not a second key" and { braces }.';
+    return manifest;
+  });
+  assert.equal(verifyExtensionManifest({ rootDir }).id, 'sample-welcome-panel');
+});
