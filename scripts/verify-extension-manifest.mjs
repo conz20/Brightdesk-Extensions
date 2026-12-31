@@ -33,22 +33,24 @@ function rejectDuplicateJsonKeys(source) {
   let index = 0;
 
   function skipWhitespace() {
-    while (index < source.length && /[\\t\\n\\r ]/.test(source[index])) index += 1;
+    while (index < source.length) {
+      const code = source.charCodeAt(index);
+      if (code === 9 || code === 10 || code === 13 || code === 32) index += 1;
+      else break;
+    }
   }
 
   function parseString() {
     const start = index;
     index += 1;
     while (index < source.length) {
-      const character = source[index];
-      if (character === '\\\\') {
+      const code = source.charCodeAt(index);
+      if (code === 92) {
         index += 2;
         continue;
       }
       index += 1;
-      if (character === '"') {
-        return JSON.parse(source.slice(start, index));
-      }
+      if (code === 34) return JSON.parse(source.slice(start, index));
     }
     return null;
   }
@@ -56,41 +58,46 @@ function rejectDuplicateJsonKeys(source) {
   function parseValue(depth) {
     if (depth > 128) fail('extension.json exceeds the maximum JSON nesting depth.');
     skipWhitespace();
-    const character = source[index];
-    if (character === '{') return parseObject(depth + 1);
-    if (character === '[') return parseArray(depth + 1);
-    if (character === '"') {
+    const code = source.charCodeAt(index);
+    if (code === 123) return parseObject(depth + 1);
+    if (code === 91) return parseArray(depth + 1);
+    if (code === 34) {
       parseString();
       return;
     }
-    while (index < source.length && !/[\\s,\\]}]/.test(source[index])) index += 1;
+    while (index < source.length) {
+      const current = source.charCodeAt(index);
+      if (current === 44 || current === 125 || current === 93 ||
+          current === 9 || current === 10 || current === 13 || current === 32) break;
+      index += 1;
+    }
   }
 
   function parseObject(depth) {
     index += 1;
     skipWhitespace();
     const keys = new Set();
-    if (source[index] === '}') {
+    if (source.charCodeAt(index) === 125) {
       index += 1;
       return;
     }
     while (index < source.length) {
       skipWhitespace();
-      if (source[index] !== '"') return;
+      if (source.charCodeAt(index) !== 34) return;
       const key = parseString();
       if (key === null) return;
       if (keys.has(key)) fail('extension.json contains duplicate object keys.');
       keys.add(key);
       skipWhitespace();
-      if (source[index] !== ':') return;
+      if (source.charCodeAt(index) !== 58) return;
       index += 1;
       parseValue(depth);
       skipWhitespace();
-      if (source[index] === ',') {
+      if (source.charCodeAt(index) === 44) {
         index += 1;
         continue;
       }
-      if (source[index] === '}') {
+      if (source.charCodeAt(index) === 125) {
         index += 1;
         return;
       }
@@ -101,18 +108,18 @@ function rejectDuplicateJsonKeys(source) {
   function parseArray(depth) {
     index += 1;
     skipWhitespace();
-    if (source[index] === ']') {
+    if (source.charCodeAt(index) === 93) {
       index += 1;
       return;
     }
     while (index < source.length) {
       parseValue(depth);
       skipWhitespace();
-      if (source[index] === ',') {
+      if (source.charCodeAt(index) === 44) {
         index += 1;
         continue;
       }
-      if (source[index] === ']') {
+      if (source.charCodeAt(index) === 93) {
         index += 1;
         return;
       }
@@ -223,7 +230,9 @@ export function verifyExtensionManifest({ rootDir = DEFAULT_ROOT } = {}) {
         || currentStat.size !== openedStat.size) {
       throw new Error('extension.json changed during verification.');
     }
-    manifest = JSON.parse(fs.readFileSync(manifestHandle, 'utf8'));
+    const manifestText = fs.readFileSync(manifestHandle, 'utf8');
+    rejectDuplicateJsonKeys(manifestText);
+    manifest = JSON.parse(manifestText);
   } catch (error) {
     fail('cannot read extension.json: ' + error.message);
   } finally {
