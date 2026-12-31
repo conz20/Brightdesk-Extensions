@@ -29,6 +29,107 @@ function requireObject(value, label) {
   if (!value || typeof value !== 'object' || Array.isArray(value)) fail(label + ' must be an object.');
 }
 
+function rejectDuplicateJsonKeys(source) {
+  let index = 0;
+
+  function skipWhitespace() {
+    while (index < source.length) {
+      const code = source.charCodeAt(index);
+      if (code === 9 || code === 10 || code === 13 || code === 32) index += 1;
+      else break;
+    }
+  }
+
+  function parseString() {
+    const start = index;
+    index += 1;
+    while (index < source.length) {
+      const code = source.charCodeAt(index);
+      if (code === 92) {
+        index += 2;
+        continue;
+      }
+      index += 1;
+      if (code === 34) return JSON.parse(source.slice(start, index));
+    }
+    return null;
+  }
+
+  function parseValue(depth) {
+    if (depth > 128) fail('extension.json exceeds the maximum JSON nesting depth.');
+    skipWhitespace();
+    const code = source.charCodeAt(index);
+    if (code === 123) return parseObject(depth + 1);
+    if (code === 91) return parseArray(depth + 1);
+    if (code === 34) {
+      parseString();
+      return;
+    }
+    while (index < source.length) {
+      const current = source.charCodeAt(index);
+      if (current === 44 || current === 125 || current === 93 ||
+          current === 9 || current === 10 || current === 13 || current === 32) break;
+      index += 1;
+    }
+  }
+
+  function parseObject(depth) {
+    index += 1;
+    skipWhitespace();
+    const keys = new Set();
+    if (source.charCodeAt(index) === 125) {
+      index += 1;
+      return;
+    }
+    while (index < source.length) {
+      skipWhitespace();
+      if (source.charCodeAt(index) !== 34) return;
+      const key = parseString();
+      if (key === null) return;
+      if (keys.has(key)) fail('extension.json contains duplicate object keys.');
+      keys.add(key);
+      skipWhitespace();
+      if (source.charCodeAt(index) !== 58) return;
+      index += 1;
+      parseValue(depth);
+      skipWhitespace();
+      if (source.charCodeAt(index) === 44) {
+        index += 1;
+        continue;
+      }
+      if (source.charCodeAt(index) === 125) {
+        index += 1;
+        return;
+      }
+      return;
+    }
+  }
+
+  function parseArray(depth) {
+    index += 1;
+    skipWhitespace();
+    if (source.charCodeAt(index) === 93) {
+      index += 1;
+      return;
+    }
+    while (index < source.length) {
+      parseValue(depth);
+      skipWhitespace();
+      if (source.charCodeAt(index) === 44) {
+        index += 1;
+        continue;
+      }
+      if (source.charCodeAt(index) === 93) {
+        index += 1;
+        return;
+      }
+      return;
+    }
+  }
+
+  parseValue(0);
+}
+
 function requireKeys(value, allowed, required, label) {
   for (const key of required) if (!Object.hasOwn(value, key)) fail(label + '.' + key + ' is required.');
   for (const key of Object.keys(value)) if (!allowed.includes(key)) fail(label + ' contains an unsupported property: ' + key + '.');
@@ -129,7 +230,9 @@ export function verifyExtensionManifest({ rootDir = DEFAULT_ROOT } = {}) {
         || currentStat.size !== openedStat.size) {
       throw new Error('extension.json changed during verification.');
     }
-    manifest = JSON.parse(fs.readFileSync(manifestHandle, 'utf8'));
+    const manifestText = fs.readFileSync(manifestHandle, 'utf8');
+    rejectDuplicateJsonKeys(manifestText);
+    manifest = JSON.parse(manifestText);
   } catch (error) {
     fail('cannot read extension.json: ' + error.message);
   } finally {
